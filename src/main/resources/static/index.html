@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Campus Placements</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+  <h2>Login</h2>
+  <input id="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
+  <button id="login">Login</button>
+  <h3>New student? Fill email and password above, then:</h3>
+  <input id="branch" placeholder="Branch (CSE)">
+  <input id="cgpa" type="number" step="0.01" placeholder="CGPA">
+  <input id="backlogs" type="number" placeholder="Backlogs">
+  <button id="register">Register</button>
+  <p id="message"></p>
+<script src="js/api.js"></script>
+<script>
+$('login').onclick = async () => {
+  try {
+    const d = await api('/api/auth/login', 'POST', { email: $('email').value, password: $('password').value });
+    sessionStorage.setItem('token', d.token);
+    location.href = d.role === 'OFFICER' ? 'officer.html' : 'student.html';
+  } catch (e) { say(e.message); }
+};
+$('register').onclick = async () => {
+  try {
+    await api('/api/auth/register', 'POST', { email: $('email').value, password: $('password').value,
+      branch: $('branch').value, cgpa: Number($('cgpa').value), backlogs: Number($('backlogs').value) });
+    say('Registered. Now log in.');
+  } catch (e) { say(e.message); }
+};
+</script>
+</body>
+</html>

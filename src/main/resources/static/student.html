@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Student Dashboard</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+  <h2>Student Dashboard</h2>
+  <button onclick="logout()">Logout</button>
+  <p id="message"></p>
+  <h3>Drives</h3><ul id="drives"></ul>
+  <h3>My Applications</h3><ul id="apps"></ul>
+<script src="js/api.js"></script>
+<script>
+async function load() {
+  const drives = await api('/api/drives');
+  $('drives').replaceChildren(...drives.map(d =>
+    item(`${d.company} - ${d.jobRole} (min CGPA ${d.minCgpa})`, button('Apply', async () => {
+      await api(`/api/drives/${d.id}/apply`, 'POST');
+      await load();
+      say('Application submitted');
+    }, 'apply'))));
+
+  const apps = await api('/api/applications/mine');
+  const rows = await Promise.all(apps.map(async a => {
+    const row = item(`${a.drive.company}: ${a.status}` + (a.slot ? ` at ${a.slot.startsAt}` : ''));
+    if (a.status === 'SHORTLISTED') {
+      const slots = await api(`/api/drives/${a.drive.id}/slots`);
+      slots.filter(s => s.booked < s.capacity).forEach(s => row.append(button('Book ' + s.startsAt, async () => {
+        await api(`/api/applications/${a.id}/book/${s.id}`, 'POST');
+        await load();
+        say('Slot booked');
+      })));
+    }
+    return row;
+  }));
+  $('apps').replaceChildren(...rows);
+}
+load().catch(e => say(e.message));
+</script>
+</body>
+</html>

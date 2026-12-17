@@ -1,0 +1,4 @@
+body { font-family: Arial, sans-serif; max-width: 800px; margin: 30px auto; padding: 0 16px; }
+input, select, button { padding: 8px; margin: 4px; }
+li { margin: 10px 0; }
+#message { color: #1d4ed8; font-weight: bold; }

@@ -1,0 +1,24 @@
+{
+  "info": { "name": "Placement API", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [ { "key": "password", "value": "" }, { "key": "token", "value": "" } ],
+  "item": [
+    {
+      "name": "Officer login",
+      "event": [ { "listen": "test", "script": { "exec": [ "pm.collectionVariables.set('token', pm.response.json().token);" ] } } ],
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/auth/login",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": { "mode": "raw", "raw": "{\"email\":\"officer@demo.com\",\"password\":\"{{password}}\"}" }
+      }
+    },
+    {
+      "name": "List drives",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/drives",
+        "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ]
+      }
+    }
+  ]
+}

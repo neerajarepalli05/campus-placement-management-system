@@ -1,0 +1,8 @@
+target/
+.env
+run.ps1
+.vscode/
+.idea/
+*.log
+*.p12
+*.jks

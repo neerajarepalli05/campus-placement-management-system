@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Officer Dashboard</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+  <h2>Officer Dashboard</h2>
+  <button onclick="logout()">Logout</button>
+  <p id="message"></p>
+  <h3>New Drive</h3>
+  <form id="driveForm">
+    <input name="company" placeholder="Company" required>
+    <input name="jobRole" placeholder="Job role" required>
+    <input name="minCgpa" type="number" step="0.01" placeholder="Min CGPA" required>
+    <input name="maxBacklogs" type="number" placeholder="Max backlogs" required>
+    <input name="branches" placeholder="CSE,IT" required>
+    <button>Create</button>
+  </form>
+  <h3>Drives</h3><ul id="drives"></ul>
+  <h3>Applications</h3><ul id="apps"></ul>
+<script src="js/api.js"></script>
+<script>
+async function showApps(driveId) {
+  const apps = await api(`/api/drives/${driveId}/applications`);
+  $('apps').replaceChildren(...apps.map(a => {
+    const next = { APPLIED: ['SHORTLISTED', 'REJECTED'], SHORTLISTED: ['REJECTED'],
+                   INTERVIEW: ['SELECTED', 'REJECTED'] }[a.status] || [];
+    return item(`${a.student.email}: ${a.status}`, ...next.map(s => button(s, async () => {
+      await api(`/api/applications/${a.id}/status?value=${s}`, 'PATCH');
+      await showApps(driveId);
+    })));
+  }));
+}
+
+async function load() {
+  const drives = await api('/api/drives');
+  $('drives').replaceChildren(...drives.map(d => {
+    const when = document.createElement('input');
+    when.type = 'datetime-local';
+    return item(`${d.company} - ${d.jobRole}`,
+      button('View applications', () => showApps(d.id)), when,
+      button('Add slot (5 seats)', async () => {
+        await api(`/api/drives/${d.id}/slots`, 'POST', { startsAt: when.value, capacity: 5 });
+        say('Slot added');
+      }));
+  }));
+}
+
+$('driveForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await api('/api/drives', 'POST', Object.fromEntries(new FormData(e.target)));
+    e.target.reset();
+    await load();
+    say('Drive created');
+  } catch (err) { say(err.message); }
+};
+load().catch(e => say(e.message));
+</script>
+</body>
+</html>
